@@ -13,17 +13,28 @@
 # gem "pg"
 #
 default: &default
+  host: <%= ENV['DATABASE_HOST'] || 'localhost' %>
+  username: <%= ENV['POSTGRES_USER'] || 'postgres' %>
+  password: <%= ENV['DATABASE_PASSWORD'] %>
   adapter: postgresql
   encoding: unicode
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
 
-
 development:
-  <<: *default
-  database: lms_development
-
+  primary:
+    <<: *default
+    database: lms_development
+  cache:
+    <<: *default
+    database: lms_development_cache
+  queue:
+    <<: *default
+    database: lms_development_queue
+  cable:
+    <<: *default
+    database: lms_development_cable
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
   # When left blank, PostgreSQL will use the default role. This is
