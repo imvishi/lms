@@ -8,8 +8,13 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   resources :courses, except: [:new, :edit] do
-    resources :lessons, except: [:new, :edit]
+    post :enroll, on: :member
+    resources :lessons, except: [:new, :edit] do
+      post :complete, on: :member
+    end
   end
 
-  resources :users, except: [:new, :edit]
+  resources :users, except: [:new, :edit] do
+    get :stats, on: :member
+  end
 end

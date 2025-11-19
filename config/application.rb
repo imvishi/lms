@@ -28,5 +28,14 @@ module Lms
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+    config.middleware.use Sequent::Util::Web::ClearCache
+
+    config.active_record.schema_format = :sql
+    config.active_record.dump_schemas = nil
+    # ActiveRecord::Tasks::DatabaseTasks.structure_dump_flags = %W[
+    #   --exclude-schema=#{Sequent.configuration.replay_schema_name}
+    #   --exclude-schema=#{Sequent.configuration.archive_schema_name}
+    # ]
+
   end
 end

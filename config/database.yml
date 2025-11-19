@@ -21,8 +21,12 @@ default: &default
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  schema_search_path: <%= ENV.fetch("SEQUENT_MIGRATION_SCHEMAS") { "public, view_schema, sequent_schema" } %>
 
 development:
+  <<: *default
+  database: lms_development
+
   primary:
     <<: *default
     database: lms_development
@@ -96,6 +100,9 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
+  <<: *default
+  database: lms_production
+
   primary: &primary_production
     <<: *default
     database: lms_production

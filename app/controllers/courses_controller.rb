@@ -3,7 +3,9 @@ class CoursesController < ApplicationController
 
   sortable :title, :description, :created_at, :updated_at
 
-  before_action :set_course, only: [:show, :update, :destroy]
+  before_action :set_course, only: [:show, :update, :destroy, :enroll]
+
+  before_action :set_user, only: [:enroll]
 
   def index
     @q = Course.ransack(params[:q])
@@ -53,10 +55,38 @@ class CoursesController < ApplicationController
     end
   end
 
+  def enroll
+    enrollment = EnrollmentRecord.find_by(user_id: enroll_course_params[:user_id], 
+                                          course_id: @course.id
+                                          )
+    if enrollment
+      render json: { error: 'user already enrolled' }, status: :unprocessable_entity
+      return
+    end
+
+    command = Enrollment::Commands::EnrollToCourse.new(
+      aggregate_id: Sequent.new_uuid,
+      course_id: @course.id,
+      student_id: enroll_course_params[:user_id]
+    )
+    Sequent.command_service.execute_commands(command)
+    render json: { success: 'Enrolled Successfully' }, status: :ok
+  rescue Sequent::Core::CommandNotValid => e
+    render json: {error: e.message}, status: :unprocessable_entity
+  end
+
   private
 
+  def enroll_course_params
+    params.permit(:user_id, :id)
+  end
+
+  def set_user
+    @user = User.find(enroll_course_params[:user_id])
+  end
+
   def set_course
-    @course = Course.find_by(id: params[:id])
+    @course = Course.find(params[:id])
   end
 
   def course_params

@@ -54,6 +54,14 @@ class LessonsController < ApplicationController
     end
   end
 
+  def complete
+    enrollment = EnrollmentRecord.find_by(user_id: params[:user_id], course_id: @course.id)
+
+    unless enrollment
+      render json: {errors: 'user not enrolled for the course'}, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def set_course
@@ -61,7 +69,7 @@ class LessonsController < ApplicationController
   end
 
   def set_lesson
-    @lesson = @course.lessons.find_by(id: params[:id])
+    @lesson = @course.lessons.find(params[:id])
   end
 
   # Adjust permitted params to match your Lesson model attributes
