@@ -3,7 +3,7 @@ class UsersController < ApplicationController
 
   sortable :firstname, :lastname, :created_at, :updated_at
 
-  before_action :set_user, only: [:show, :update, :destroy]
+  before_action :set_user, only: [:show, :update, :destroy, :stats]
 
   def index
     @q = User.ransack(params[:q])
@@ -54,12 +54,16 @@ class UsersController < ApplicationController
   end
 
   def stats
+    stats = UserStatsQuery.call(@user.id)
+    render json: stats, status: :ok
+  rescue StandardError => e
+    render json: { error: 'Failed to retrieve course progress stats.' }, status: :internal_server_error
   end
 
   private
 
   def set_user
-    @user = User.find_by(id: params[:id])
+    @user = User.find(params[:id])
   end
 
   def user_params

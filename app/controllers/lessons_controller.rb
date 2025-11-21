@@ -4,7 +4,7 @@ class LessonsController < ApplicationController
   sortable :title, :position, :created_at, :updated_at
 
   before_action :set_course
-  before_action :set_lesson, only: [:show, :update, :destroy]
+  before_action :set_lesson, only: [:show, :update, :destroy, :complete]
   
   def index
     @q = @course.lessons.ransack(params[:q])
@@ -60,9 +60,24 @@ class LessonsController < ApplicationController
     unless enrollment
       render json: {errors: 'user not enrolled for the course'}, status: :unprocessable_entity
     end
+
+    command = LessonCompletion::Commands::LessonComplete.new(
+      aggregate_id: Sequent.new_uuid,
+      lesson_id: @lesson.id,
+      student_id: lesson_complete_params[:user_id]
+    )
+
+    Sequent.command_service.execute_commands(command)
+    render json: { success: 'Lesson Marked as Completed' }, status: :ok
+  rescue Sequent::Core::CommandNotValid => e
+    render json: {error: e.message}, status: :unprocessable_entity
   end
 
   private
+
+  def lesson_complete_params
+    params.permit(:user_id, :id)
+  end
 
   def set_course
     @course = Course.find(params[:course_id])

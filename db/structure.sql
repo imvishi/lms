@@ -1029,8 +1029,22 @@ CREATE VIEW sequent_schema.stream_records AS
 
 CREATE TABLE view_schema.enrollment_records (
     aggregate_id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id character varying,
-    course_id character varying,
+    user_id bigint,
+    course_id bigint,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: lesson_completion_records; Type: TABLE; Schema: view_schema; Owner: -
+--
+
+CREATE TABLE view_schema.lesson_completion_records (
+    aggregate_id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id bigint,
+    lesson_id bigint,
+    completed_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -1043,8 +1057,7 @@ CREATE TABLE view_schema.enrollment_records (
 CREATE TABLE view_schema.sequent_versions (
     version integer NOT NULL,
     status integer,
-    xmin_xact_id bigint,
-    CONSTRAINT only_one_running CHECK ((status = ANY (ARRAY[1, 2, 3])))
+    xmin_xact_id bigint
 );
 
 
@@ -1288,6 +1301,14 @@ ALTER TABLE ONLY sequent_schema.snapshot_records
 
 ALTER TABLE ONLY view_schema.enrollment_records
     ADD CONSTRAINT enrollment_records_pkey PRIMARY KEY (aggregate_id);
+
+
+--
+-- Name: lesson_completion_records lesson_completion_records_pkey; Type: CONSTRAINT; Schema: view_schema; Owner: -
+--
+
+ALTER TABLE ONLY view_schema.lesson_completion_records
+    ADD CONSTRAINT lesson_completion_records_pkey PRIMARY KEY (aggregate_id);
 
 
 --
@@ -1566,6 +1587,7 @@ ALTER TABLE ONLY sequent_schema.snapshot_records
 SET search_path TO public, view_schema, sequent_schema;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20251121192751'),
 ('20251119140311'),
 ('20251118232027'),
 ('20251118232026'),
