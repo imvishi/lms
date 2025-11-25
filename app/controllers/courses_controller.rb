@@ -33,6 +33,8 @@ class CoursesController < ApplicationController
   def create
     @course = Course.new(course_params)
     if @course.save
+      # ideally we need to do this as background job
+      Reco::CourseApi.create_course({id: @course.id, title: @course.title})
       render json: CourseSerializer.new(@course).serializable_hash, status: :created
     else
       render json: { errors: @course.errors.full_messages }, status: :unprocessable_entity
@@ -41,6 +43,8 @@ class CoursesController < ApplicationController
 
   def update
     if @course.update(course_params)
+      # ideally we need to do this as background job
+      Reco::CourseApi.update_course({id: @course.id, title: @course.title}, @course.id)
       render json: CourseSerializer.new(@course).serializable_hash, status: :ok
     else
       render json: { errors: @course.errors.full_messages }, status: :unprocessable_entity
@@ -49,6 +53,8 @@ class CoursesController < ApplicationController
 
   def destroy
     if @course.destroy
+      # ideally we need to do this as background job
+      Reco::CourseApi.delete_course(@course.id)
       render json: { success: 'Deleted Successfully'}, status: :ok
     else
       render json: { errors: @course.errors.full_messages }, status: :unprocessable_entity
@@ -70,6 +76,7 @@ class CoursesController < ApplicationController
       student_id: enroll_course_params[:user_id]
     )
     Sequent.command_service.execute_commands(command)
+    Reco::CourseApi.enroll_to_course(@course.id, enroll_course_params[:user_id])
     render json: { success: 'Enrolled Successfully' }, status: :ok
   rescue Sequent::Core::CommandNotValid => e
     render json: {error: e.message}, status: :unprocessable_entity

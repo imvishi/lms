@@ -7,6 +7,8 @@ services:
       POSTGRES_PASSWORD: ${LMS_DATABASE_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - lms_shared_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
@@ -35,6 +37,12 @@ services:
       - .:/rails
     command: sh -c "rm -rf tmp/pids/server.pid && bundle exec rails db:migrate && bundle exec rails s -b 0.0.0.0"
     restart: always
+    networks:
+      - lms_shared_network
 
 volumes:
   pgdata:
+
+networks:
+  lms_shared_network:
+    external: true

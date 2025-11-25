@@ -1,6 +1,7 @@
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -1051,17 +1052,6 @@ CREATE TABLE view_schema.lesson_completion_records (
 
 
 --
--- Name: sequent_versions; Type: TABLE; Schema: view_schema; Owner: -
---
-
-CREATE TABLE view_schema.sequent_versions (
-    version integer NOT NULL,
-    status integer,
-    xmin_xact_id bigint
-);
-
-
---
 -- Name: aggregates_default; Type: TABLE ATTACH; Schema: sequent_schema; Owner: -
 --
 
@@ -1312,14 +1302,6 @@ ALTER TABLE ONLY view_schema.lesson_completion_records
 
 
 --
--- Name: sequent_versions version_pk; Type: CONSTRAINT; Schema: view_schema; Owner: -
---
-
-ALTER TABLE ONLY view_schema.sequent_versions
-    ADD CONSTRAINT version_pk PRIMARY KEY (version);
-
-
---
 -- Name: index_lessons_on_course_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1415,13 +1397,6 @@ CREATE INDEX events_event_type_id_idx ON ONLY sequent_schema.events USING btree 
 --
 
 CREATE INDEX events_default_event_type_id_idx ON sequent_schema.events_default USING btree (event_type_id);
-
-
---
--- Name: single_migration_running; Type: INDEX; Schema: view_schema; Owner: -
---
-
-CREATE UNIQUE INDEX single_migration_running ON view_schema.sequent_versions USING btree (((status * 0))) WHERE (status IS NOT NULL);
 
 
 --

@@ -49,8 +49,6 @@ COPY . .
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
 
-
-
 # Final stage for app image
 FROM base
 
